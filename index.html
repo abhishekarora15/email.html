@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Template Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: white;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .status-badge.online {
+            background: rgba(76, 175, 80, 0.3);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+        }
+
+        .status-badge.offline {
+            background: rgba(244, 67, 54, 0.3);
+            border: 1px solid rgba(244, 67, 54, 0.5);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.95em;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 16px rgba(108, 117, 125, 0.6);
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .recipient-list {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 16px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .recipient-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9em;
+        }
+
+        .recipient-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+        }
+
+        .preview-section {
+            grid-column: 1 / -1;
+        }
+
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+            border-radius: 6px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .response-data {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 16px;
+            display: none;
+        }
+
+        .response-data.show {
+            display: block;
+        }
+
+        .response-data pre {
+            overflow-x: auto;
+            background: #fff;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #333;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #666;
+            padding: 10px 16px;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: none;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn {
+                padding: 8px 12px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📧 Email Template Manager</h1>
+            <p>Send professional, Outlook-compatible emails with ease</p>
+            <div class="status-badge offline" id="statusBadge">
+                <span id="statusText">Checking connection...</span>
+            </div>
+        </header>
+
+        <!-- Main Content Grid -->
+        <div class="grid">
+            <!-- Send Single Email Card -->
+            <div class="card">
+                <h2>📬 Send Single Email</h2>
+                
+                <div id="singleAlert" class="alert"></div>
+
+                <form id="singleEmailForm">
+                    <div class="form-group">
+                        <label for="recipientEmail">Recipient Email *</label>
+                        <input 
+                            type="email" 
+                            id="recipientEmail" 
+                            name="recipientEmail"
+                            placeholder="user@example.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipientName">Recipient Name (Optional)</label>
+                        <input 
+                            type="text" 
+                            id="recipientName" 
+                            name="recipientName"
+                            placeholder="John Doe"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Subject *</label>
+                        <input 
+                            type="text" 
+                            id="subject" 
+                            name="subject"
+                            placeholder="Welcome to Our Service"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit">Send Email</button>
+                </form>
+
+                <div class="loading" id="singleLoading">
+                    <span class="spinner"></span> Sending email...
+                </div>
+
+                <div id="singleResponse" class="response-data">
+                    <h4>Response:</h4>
+                    <pre id="singleResponseText"></pre>
+                </div>
+            </div>
+
+            <!-- Send Bulk Emails Card -->
+            <div class="card">
+                <h2>📧 Send Bulk Emails</h2>
+                
+                <div id="bulkAlert" class="alert"></div>
+
+                <form id="bulkEmailForm">
+                    <div class="form-group">
+                        <label for="bulkSubject">Subject *</label>
+                        <input 
+                            type="text" 
+                            id="bulkSubject" 
+                            name="bulkSubject"
+                            placeholder="Welcome to Our Service"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bulkEmail">Email Address *</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input 
+                                type="email" 
+                                id="bulkEmail" 
+                                placeholder="user@example.com"
+                            >
+                            <input 
+                                type="text" 
+                                id="bulkName" 
+                                placeholder="Name (Optional)"
+                                style="flex: 0.5;"
+                            >
+                            <button type="button" id="addRecipientBtn" class="btn-secondary">Add</button>
+                        </div>
+                    </div>
+
+                    <div id="recipientList" class="recipient-list" style="display: none;">
+                        <div id="recipients"></div>
+                    </div>
+
+                    <button type="submit" id="bulkSubmitBtn">Send Bulk Emails</button>
+                </form>
+
+                <div class="loading" id="bulkLoading">
+                    <span class="spinner"></span> Sending emails...
+                </div>
+
+                <div id="bulkResponse" class="response-data">
+                    <h4>Response:</h4>
+                    <pre id="bulkResponseText"></pre>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="card preview-section">
+                <h2>👁️ Email Template Preview</h2>
+                <iframe id="preview" src="email-demo.html"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:3000/api';
+        let recipients = [];
+
+        // Check API Status
+        async function checkApiStatus() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    updateStatusBadge(true);
+                } else {
+                    updateStatusBadge(false);
+                }
+            } catch (error) {
+                updateStatusBadge(false);
+            }
+        }
+
+        function updateStatusBadge(isOnline) {
+            const badge = document.getElementById('statusBadge');
+            const text = document.getElementById('statusText');
+            
+            if (isOnline) {
+                badge.classList.add('online');
+                badge.classList.remove('offline');
+                text.textContent = '✓ Server is Online';
+            } else {
+                badge.classList.add('offline');
+                badge.classList.remove('online');
+                text.textContent = '✗ Server is Offline';
+            }
+        }
+
+        // Single Email Form
+        document.getElementById('singleEmailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('recipientEmail').value;
+            const name = document.getElementById('recipientName').value;
+            const subject = document.getElementById('subject').value;
+            
+            await sendSingleEmail(email, name, subject);
+        });
+
+        async function sendSingleEmail(email, name, subject) {
+            const loading = document.getElementById('singleLoading');
+            const alert = document.getElementById('singleAlert');
+            const response = document.getElementById('singleResponse');
+            
+            loading.style.display = 'block';
+            alert.classList.remove('show');
+            response.classList.remove('show');
+            
+            try {
+                const res = await fetch(`${API_BASE_URL}/email/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        recipientEmail: email,
+                        recipientName: name,
+                        subject: subject
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showAlert(alert, 'Email sent successfully!', 'success');
+                    document.getElementById('singleEmailForm').reset();
+                } else {
+                    showAlert(alert, data.error || 'Failed to send email', 'error');
+                }
+                
+                showResponse(response, document.getElementById('singleResponseText'), data);
+            } catch (error) {
+                showAlert(alert, 'Error: ' + error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        // Bulk Email Recipients
+        document.getElementById('addRecipientBtn').addEventListener('click', () => {
+            const email = document.getElementById('bulkEmail').value;
+            const name = document.getElementById('bulkName').value;
+            
+            if (!email) {
+                alert('Please enter an email address');
+                return;
+            }
+            
+            recipients.push({ email, name });
+            document.getElementById('bulkEmail').value = '';
+            document.getElementById('bulkName').value = '';
+            
+            updateRecipientList();
+        });
+
+        function updateRecipientList() {
+            const list = document.getElementById('recipients');
+            const container = document.getElementById('recipientList');
+            
+            list.innerHTML = recipients.map((r, i) => `
+                <div class="recipient-item">
+                    <div>
+                        <strong>${r.email}</strong>
+                        ${r.name ? `<br><small>${r.name}</small>` : ''}
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeRecipient(${i})">Remove</button>
+                </div>
+            `).join('');
+            
+            if (recipients.length > 0) {
+                container.style.display = 'block';
+                document.getElementById('bulkSubmitBtn').disabled = false;
+            } else {
+                container.style.display = 'none';
+                document.getElementById('bulkSubmitBtn').disabled = true;
+            }
+        }
+
+        function removeRecipient(index) {
+            recipients.splice(index, 1);
+            updateRecipientList();
+        }
+
+        // Bulk Email Form
+        document.getElementById('bulkEmailForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const subject = document.getElementById('bulkSubject').value;
+            
+            if (recipients.length === 0) {
+                showAlert(
+                    document.getElementById('bulkAlert'),
+                    'Please add at least one recipient',
+                    'error'
+                );
+                return;
+            }
+            
+            await sendBulkEmails(recipients, subject);
+        });
+
+        async function sendBulkEmails(recipientList, subject) {
+            const loading = document.getElementById('bulkLoading');
+            const alert = document.getElementById('bulkAlert');
+            const response = document.getElementById('bulkResponse');
+            
+            loading.style.display = 'block';
+            alert.classList.remove('show');
+            response.classList.remove('show');
+            
+            try {
+                const res = await fetch(`${API_BASE_URL}/email/send-bulk`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        recipients: recipientList,
+                        subject: subject
+                    })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    showAlert(
+                        alert,
+                        `Successfully sent ${data.sent} out of ${data.totalRequested} emails!`,
+                        'success'
+                    );
+                    recipients = [];
+                    updateRecipientList();
+                    document.getElementById('bulkSubject').value = '';
+                } else {
+                    showAlert(alert, data.error || 'Failed to send bulk emails', 'error');
+                }
+                
+                showResponse(response, document.getElementById('bulkResponseText'), data);
+            } catch (error) {
+                showAlert(alert, 'Error: ' + error.message, 'error');
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function showAlert(element, message, type) {
+            element.textContent = message;
+            element.className = `alert alert-${type} show`;
+            
+            setTimeout(() => {
+                element.classList.remove('show');
+            }, 5000);
+        }
+
+        function showResponse(element, textElement, data) {
+            textElement.textContent = JSON.stringify(data, null, 2);
+            element.classList.add('show');
+        }
+
+        // Initialize
+        checkApiStatus();
+        setInterval(checkApiStatus, 30000); // Check every 30 seconds
+    </script>
+</body>
+</html>
